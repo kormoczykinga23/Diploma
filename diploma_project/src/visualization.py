@@ -48,6 +48,9 @@ def plot_delta(df, engine_ids, selected_sensors):
             plt.ylabel(f"{sensor} values")
             plt.bar(engine_data["time_in_cycles"], engine_data[f"{sensor}_delta"], label=f"{sensor} delta", color="#ff47f6")
             plt.grid(True)
+            plt.legend(loc="upper right")
             plt.show()
 
-print(plot_rolling_mean(df, engine_ids, selected_sensors), plot_rolling_std(df, engine_ids, selected_sensors), plot_delta(df, engine_ids, selected_sensors))
+plot_rolling_mean(df, engine_ids, selected_sensors)
+plot_rolling_std(df, engine_ids, selected_sensors)
+plot_delta(df, engine_ids, selected_sensors)

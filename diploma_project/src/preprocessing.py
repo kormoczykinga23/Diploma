@@ -33,6 +33,6 @@ for sensor in selected_sensors:
     df[f"{sensor}_rolling5"] = df.groupby("engine_ID")[sensor].rolling(window=5).mean().reset_index(level=0,drop=True)
     df[f"{sensor}_rolling_std"] = df.groupby("engine_ID")[sensor].rolling(window=5).std().reset_index(level=0,drop=True)
     df[f"{sensor}_delta"] = df.groupby("engine_ID")[sensor].diff()
-    
-df.to_csv("../data/data_transformed/train_FD002_transformed.txt", index=False)
+
+df.to_csv("../data/data_transformed/train_FD002_transformed.csv", index=False)
 
