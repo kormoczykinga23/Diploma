@@ -1,9 +1,14 @@
-from sklearn.linear_model import LinearRegression
 import pandas as pd
+from xgboost import XGBRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from sklearn.preprocessing import StandardScaler
 
-df = pd.read_csv("../data/data_transformed/train_FD002_transformed.txt")
+from diploma_project.src.preprocessing import data_import_preprocessing, feature_engineering
+
+df = data_import_preprocessing("../data/data_raw/train_FD002.txt")
+df = feature_engineering(df)
 
 max_cycles = df.groupby("engine_ID")["time_in_cycles"].max()
 df["RUL"] = df["engine_ID"].map(max_cycles) - df["time_in_cycles"]
@@ -20,16 +25,78 @@ linear_model = LinearRegression()
 linear_model.fit(X_scaled, y)
 
 linear_predictions = linear_model.predict(X_scaled)  ##predikcíó a train adaton, y az eredményváltozó, X a bemeneti változók
-mea = mean_absolute_error(y, linear_predictions)
-rmse = root_mean_squared_error(y, linear_predictions)
+linear_regression_mae = mean_absolute_error(y, linear_predictions)
+linear_regression_rmse = root_mean_squared_error(y, linear_predictions)
 
 print("Linear Regression")
-print("Mean Absolute Error:", mea)
-print("Root Mean Squared Error:", rmse)
+print("Mean Absolute Error:", linear_regression_mae)
+print("Root Mean Squared Error:", linear_regression_rmse)
 
-results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": linear_predictions})
-print(results.head(10))
+linear_regression_results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": linear_predictions})
+print(linear_regression_results.tail(10))
 
+random_forest_regressor = RandomForestRegressor(n_estimators=100, random_state=42) ##n_estimators = hány döntési fát építsen a Random Forest, random_state = Ez a véletlenszám-generátor kezdőértéke
+random_forest_regressor.fit(X, y)
 
+random_forest_regressor_predictions = random_forest_regressor.predict(X)
 
+random_forest_regressor_mae = mean_absolute_error(y, random_forest_regressor_predictions)
+random_forest_regressor_rmse = root_mean_squared_error(y, random_forest_regressor_predictions)
 
+random_forest_results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": random_forest_regressor_predictions})
+print("Random Forest Regressor")
+print("Mean Absolute Error:", random_forest_regressor_mae)
+print("Root Mean Squared Error:", random_forest_regressor_rmse)
+print(random_forest_results.tail(10))
+
+xGBoost_regressor = XGBRegressor(n_estimators=100, random_state=42, max_depth=7, learning_rate=0.1)
+xGBoost_regressor.fit(X, y)
+xGBoost_regressor_predictions = xGBoost_regressor.predict(X)
+xGBoost_mae = mean_absolute_error(y, xGBoost_regressor_predictions)
+xGBoost_rmse = root_mean_squared_error(y, xGBoost_regressor_predictions)
+
+xGBoost_results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": xGBoost_regressor_predictions})
+print("XGBoost Regressor")
+print("Mean Absolute Error:", xGBoost_mae)
+print("Root Mean Squared Error:", xGBoost_rmse)
+print(xGBoost_results.tail(10))
+
+df_test = data_import_preprocessing("../data/data_raw/test_FD002.txt")
+df_test = feature_engineering(df_test)
+df_test = df_test.dropna()
+
+test_last = df_test.groupby("engine_ID").tail(1)
+
+X_test = test_last[X.columns]
+X_test_scaled = scaler.transform(X_test)
+y_test = pd.read_csv("../data/data_raw/RUL_FD002.txt", sep=r"\s+", header=None)
+y_test.columns = ["RUL"]
+
+linear_predictions_test = linear_model.predict(X_test_scaled)
+linear_regression_test_mae = mean_absolute_error(y_test["RUL"], linear_predictions_test)
+linear_regression_test_rmse = root_mean_squared_error(y_test["RUL"], linear_predictions_test)
+
+print("Linear Regression")
+print("Mean Absolute Error:", linear_regression_test_mae)
+print("Root Mean Squared Error:", linear_regression_test_rmse)
+
+linear_regression_test_results = pd.DataFrame({"Valós_RUL": y_test["RUL"].values,"Prediktált_RUL": linear_predictions_test})
+print(linear_regression_test_results.tail(10))
+
+random_forest_regressor_test_predictions = random_forest_regressor.predict(X_test)
+random_forest_test_mae = mean_absolute_error(y_test["RUL"], random_forest_regressor_test_predictions)
+random_forest_test_rmse = root_mean_squared_error(y_test["RUL"], random_forest_regressor_test_predictions)
+random_forest_test_results = pd.DataFrame({"Valós_RUL": y_test["RUL"].values,"Prediktált_RUL": random_forest_regressor_test_predictions})
+print("Random Forest Regressor")
+print("Mean Absolute Error:", random_forest_test_mae)
+print("Root Mean Squared Error:", random_forest_test_rmse)
+print(random_forest_test_results.tail(10))
+
+xGBoost_regressor_test_predictions = xGBoost_regressor.predict(X_test)
+xGBoost_test_mae = mean_absolute_error(y_test["RUL"], xGBoost_regressor_test_predictions)
+xGBoost_test_rmse = root_mean_squared_error(y_test["RUL"], xGBoost_regressor_test_predictions)
+xGBoost_test_results = pd.DataFrame({"Valós_RUL": y_test["RUL"].values,"Prediktált_RUL": xGBoost_regressor_test_predictions})
+print("XGBoost Regressor")
+print("Mean Absolute Error:", xGBoost_test_mae)
+print("Root Mean Squared Error:", xGBoost_test_rmse)
+print(xGBoost_test_results.tail(10))
