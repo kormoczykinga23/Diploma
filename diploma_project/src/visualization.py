@@ -51,6 +51,20 @@ def plot_delta(df, engine_ids, selected_sensors):
             plt.legend(loc="upper right")
             plt.show()
 
+def plot_comparison(train_values, test_values, name, title, file_name):
+    models=["Linear Regression", "Random Forest Regressor", "XGBoost Regressor"]
+    comparison_df = pd.DataFrame({"Model": models,f"Train {name}": train_values,f"Test {name}": test_values})
+    comparison_df.plot(x="Model",y=[f"Train {name}", f"Test {name}"],kind="bar", color=["#ff47f6", "#28c0d1"])
+    plt.title(title)
+    plt.xlabel("Model")
+    plt.ylabel(name)
+    plt.grid(axis="y")
+    plt.xticks(rotation=0)
+    plt.legend(loc="upper right")
+    plt.savefig(f"../results/plots/{file_name}.png", dpi=300)
+    plt.show()
+
+
 plot_rolling_mean(df, engine_ids, selected_sensors)
 plot_rolling_std(df, engine_ids, selected_sensors)
 plot_delta(df, engine_ids, selected_sensors)

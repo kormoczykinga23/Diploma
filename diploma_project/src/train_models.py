@@ -4,6 +4,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from sklearn.preprocessing import StandardScaler
+from visualization import plot_comparison
 
 from diploma_project.src.preprocessing import data_import_preprocessing, feature_engineering
 
@@ -53,12 +54,12 @@ xGBoost_regressor = XGBRegressor(n_estimators=100, random_state=42, max_depth=7,
 xGBoost_regressor.fit(X, y)
 xGBoost_regressor_predictions = xGBoost_regressor.predict(X)
 xGBoost_mae = mean_absolute_error(y, xGBoost_regressor_predictions)
-xGBoost_rmse = root_mean_squared_error(y, xGBoost_regressor_predictions)
+xGBoost_regressor_rmse = root_mean_squared_error(y, xGBoost_regressor_predictions)
 
 xGBoost_results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": xGBoost_regressor_predictions})
 print("XGBoost Regressor")
 print("Mean Absolute Error:", xGBoost_mae)
-print("Root Mean Squared Error:", xGBoost_rmse)
+print("Root Mean Squared Error:", xGBoost_regressor_rmse)
 print(xGBoost_results.tail(10))
 
 df_test = data_import_preprocessing("../data/data_raw/test_FD002.txt")
@@ -93,10 +94,22 @@ print("Root Mean Squared Error:", random_forest_test_rmse)
 print(random_forest_test_results.tail(10))
 
 xGBoost_regressor_test_predictions = xGBoost_regressor.predict(X_test)
-xGBoost_test_mae = mean_absolute_error(y_test["RUL"], xGBoost_regressor_test_predictions)
-xGBoost_test_rmse = root_mean_squared_error(y_test["RUL"], xGBoost_regressor_test_predictions)
-xGBoost_test_results = pd.DataFrame({"Valós_RUL": y_test["RUL"].values,"Prediktált_RUL": xGBoost_regressor_test_predictions})
+xGBoost_regressor_test_mae = mean_absolute_error(y_test["RUL"], xGBoost_regressor_test_predictions)
+xGBoost_regressor_test_rmse = root_mean_squared_error(y_test["RUL"], xGBoost_regressor_test_predictions)
+xGBoost_regressor_test_results = pd.DataFrame({"Valós_RUL": y_test["RUL"].values, "Prediktált_RUL": xGBoost_regressor_test_predictions})
 print("XGBoost Regressor")
-print("Mean Absolute Error:", xGBoost_test_mae)
-print("Root Mean Squared Error:", xGBoost_test_rmse)
-print(xGBoost_test_results.tail(10))
+print("Mean Absolute Error:", xGBoost_regressor_test_mae)
+print("Root Mean Squared Error:", xGBoost_regressor_test_rmse)
+print(xGBoost_regressor_test_results.tail(10))
+
+plot_comparison(train_values=[linear_regression_mae, random_forest_regressor_mae,xGBoost_mae],
+                test_values=[linear_regression_test_mae, random_forest_test_mae, xGBoost_regressor_test_mae],
+                name="MAE",
+                title="Train and Test MAE comparison",
+                file_name="MAE_comparison")
+
+plot_comparison(train_values=[linear_regression_rmse, random_forest_regressor_rmse, xGBoost_regressor_rmse],
+                test_values=[linear_regression_test_rmse, random_forest_test_rmse, xGBoost_regressor_test_rmse],
+                name="RMSE",
+                title="Train and Test RMSE comparison",
+                file_name="RMSE_comparison")
