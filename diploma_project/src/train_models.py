@@ -4,6 +4,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from sklearn.preprocessing import StandardScaler
+
+from diploma_project.src.visualization import plot_actual_vs_predicted
 from visualization import plot_comparison
 
 from diploma_project.src.preprocessing import data_import_preprocessing, feature_engineering
@@ -102,14 +104,19 @@ print("Mean Absolute Error:", xGBoost_regressor_test_mae)
 print("Root Mean Squared Error:", xGBoost_regressor_test_rmse)
 print(xGBoost_regressor_test_results.tail(10))
 
-plot_comparison(train_values=[linear_regression_mae, random_forest_regressor_mae,xGBoost_mae],
-                test_values=[linear_regression_test_mae, random_forest_test_mae, xGBoost_regressor_test_mae],
-                name="MAE",
-                title="Train and Test MAE comparison",
-                file_name="MAE_comparison")
+# plot_comparison(train_values=[linear_regression_mae, random_forest_regressor_mae,xGBoost_mae],
+#                 test_values=[linear_regression_test_mae, random_forest_test_mae, xGBoost_regressor_test_mae],
+#                 name="MAE",
+#                 title="Train and Test MAE comparison",
+#                 file_name="MAE_comparison")
+#
+# plot_comparison(train_values=[linear_regression_rmse, random_forest_regressor_rmse, xGBoost_regressor_rmse],
+#                 test_values=[linear_regression_test_rmse, random_forest_test_rmse, xGBoost_regressor_test_rmse],
+#                 name="RMSE",
+#                 title="Train and Test RMSE comparison",
+#                 file_name="RMSE_comparison")
 
-plot_comparison(train_values=[linear_regression_rmse, random_forest_regressor_rmse, xGBoost_regressor_rmse],
-                test_values=[linear_regression_test_rmse, random_forest_test_rmse, xGBoost_regressor_test_rmse],
-                name="RMSE",
-                title="Train and Test RMSE comparison",
-                file_name="RMSE_comparison")
+plot_actual_vs_predicted(actual_values=y_test["RUL"], predicted_values=linear_predictions_test, file_name="linear_model_I", model_name="Linear Regression Model")
+plot_actual_vs_predicted(actual_values=y_test["RUL"], predicted_values=random_forest_regressor_test_predictions, file_name="random_forest_model_I", model_name="Random Forest Regressor Model")
+plot_actual_vs_predicted(actual_values=y_test["RUL"], predicted_values=xGBoost_regressor_test_predictions, file_name="xgboost_model_I", model_name="XGBoost Regressor Model")
+

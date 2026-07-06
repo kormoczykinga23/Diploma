@@ -64,6 +64,20 @@ def plot_comparison(train_values, test_values, name, title, file_name):
     plt.savefig(f"../results/plots/{file_name}.png", dpi=300)
     plt.show()
 
+def plot_actual_vs_predicted(actual_values, predicted_values, file_name, model_name):
+    plt.figure(figsize=(15,10))
+    plt.scatter(actual_values, predicted_values, label="Actual", color="#ff47f6")
+    min_value = (actual_values.min(), predicted_values.min())
+    max_value = (actual_values.max(), predicted_values.max())
+    plt.plot([min_value, max_value], [min_value, max_value], color="#28c0d1", linewidth=4)
+    plt.title(f"{model_name} - Actual vs Predicted RUL")
+    plt.xlabel("Actual RUL")
+    plt.ylabel("Predicted RUL")
+    plt.grid(True)
+    plt.legend(loc="upper left")
+    plt.savefig(f"../results/plots/{file_name}.png", dpi=300)
+    plt.show()
+
 
 plot_rolling_mean(df, engine_ids, selected_sensors)
 plot_rolling_std(df, engine_ids, selected_sensors)
