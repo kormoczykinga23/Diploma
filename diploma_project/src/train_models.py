@@ -1,6 +1,6 @@
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import GroupKFold, cross_val_score, GridSearchCV
+from sklearn.model_selection import GroupKFold, cross_val_score
 from xgboost import XGBRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
@@ -10,7 +10,7 @@ from sklearn.preprocessing import StandardScaler
 from diploma_project.src.preprocessing import data_import_preprocessing, feature_engineering
 
 df = data_import_preprocessing("../data/data_raw/train_FD002.txt")
-#df = feature_engineering(df)
+df = feature_engineering(df)
 df = df.dropna()
 
 max_cycles = df.groupby("engine_ID")["time_in_cycles"].max()
@@ -49,37 +49,13 @@ print("Root Mean Squared Error:", linear_regression_rmse)
 linear_regression_results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": linear_predictions})
 print(linear_regression_results.tail(10))
 
-random_forest_regressor = RandomForestRegressor(
-    random_state=42,
-    n_jobs=1
-)
+random_forest_regressor = RandomForestRegressor(n_estimators=300, random_state=42, min_samples_split=2, max_depth=10, min_samples_leaf=5) ##n_estimators = hány döntési fát építsen a Random Forest, random_state = Ez a véletlenszám-generátor kezdőértéke
+rf_cv_scores_mae = cross_val_score(random_forest_regressor,X,y,cv=cv,groups=groups,scoring="neg_mean_absolute_error")
 
-rf_param_grid = {
-    "n_estimators": [100, 200, 300],
-    "max_depth": [5, 10],
-    "min_samples_split": [2, 5],
-    "min_samples_leaf": [2, 5]
-}
+rf_cv_mae = -rf_cv_scores_mae.mean()
 
-rf_grid_search = GridSearchCV(
-    estimator=random_forest_regressor,
-    param_grid=rf_param_grid,
-    cv=cv,
-    scoring="neg_mean_absolute_error",
-    n_jobs=-1,
-    verbose=1
-)
-
-rf_grid_search.fit(X, y, groups=groups)
-
-print("\nRandom Forest - Best parameters:")
-print(rf_grid_search.best_params_)
-
-print("Random Forest - Best CV MAE:")
-print(-rf_grid_search.best_score_)
-
-random_forest_regressor = rf_grid_search.best_estimator_
-
+print("Random Forest GroupKFold CV MAE:", rf_cv_mae)
+random_forest_regressor.fit(X, y)
 random_forest_regressor_predictions = random_forest_regressor.predict(X)
 random_forest_regressor_mae = mean_absolute_error(y, random_forest_regressor_predictions)
 random_forest_regressor_rmse = root_mean_squared_error(y, random_forest_regressor_predictions)
@@ -90,37 +66,13 @@ print("Root Mean Squared Error:", random_forest_regressor_rmse)
 random_forest_results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": random_forest_regressor_predictions})
 print(random_forest_results.tail(10))
 
-xGBoost_regressor = XGBRegressor(random_state=42,n_jobs=1)
+xGBoost_regressor = XGBRegressor(n_estimators=100, random_state=42, max_depth=7, learning_rate=0.05, colsample_bytree=0.8, subsample=0.8)
 
-xgb_param_grid = {
-    "n_estimators": [100, 200, 300],
-    "max_depth": [5, 10],
-    "learning_rate": [0.05, 0.1],
-    "subsample": [0.8, 1.0],
-    "colsample_bytree": [0.8, 1.0]
-}
-
-xgb_grid_search = GridSearchCV(
-    estimator=xGBoost_regressor,
-    param_grid=xgb_param_grid,
-    cv=cv,
-    scoring="neg_mean_absolute_error",
-    n_jobs=-1,
-    verbose=1
-)
-
-xgb_grid_search.fit(X, y, groups=groups)
-
-print("\nXGBoost - Best parameters:")
-print(xgb_grid_search.best_params_)
-
-print("XGBoost - Best CV MAE:")
-print(-xgb_grid_search.best_score_)
-
-xGBoost_regressor = xgb_grid_search.best_estimator_
-cv_mae = -xgb_grid_search.best_score_
+cv_scores = cross_val_score(xGBoost_regressor,X,y,cv=cv,groups=df["engine_ID"],scoring="neg_mean_absolute_error")
+cv_mae = -cv_scores.mean()
 print("XGBoost GroupKFold CV MAE:", cv_mae)
 
+xGBoost_regressor.fit(X, y)
 xGBoost_regressor_predictions = xGBoost_regressor.predict(X)
 xGBoost_mae = mean_absolute_error(y, xGBoost_regressor_predictions)
 xGBoost_regressor_rmse = root_mean_squared_error(y, xGBoost_regressor_predictions)
@@ -132,7 +84,7 @@ print("Root Mean Squared Error:", xGBoost_regressor_rmse)
 print(xGBoost_results.tail(10))
 
 df_test = data_import_preprocessing("../data/data_raw/test_FD002.txt")
-#df_test = feature_engineering(df_test)
+df_test = feature_engineering(df_test)
 df_test = df_test.dropna()
 test_last = df_test.groupby("engine_ID").tail(1)
 
