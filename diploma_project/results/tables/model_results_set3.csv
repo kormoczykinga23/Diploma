@@ -1,0 +1,4 @@
+Modell,CV MAE átlag,CV MAE szórás,Tanítási MAE,Tanítási RMSE,Teszt MAE,Teszt RMSE,NASA score,Negatív becslések,Hiba > 40,Hiba > 50,Hiba > 60,Hiba > 70
+Lineáris regresszió,31.35,0.91,31.18,40.26,25.49,31.07,14134.44,12,55,28,16,2
+Random Forest,27.06,0.71,24.39,33.77,21.1,28.55,15044.76,0,41,30,13,5
+XGBoost,26.55,1.0,22.67,31.51,20.05,27.65,13500.36,0,41,24,9,4

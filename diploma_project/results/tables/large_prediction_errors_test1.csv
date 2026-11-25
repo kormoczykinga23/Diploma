@@ -1,0 +1,13 @@
+Model,Error > 40 cycles,Error > 50 cycles,Error > 60 cycles,Error > 70 cycles
+Linear Regression,61,32,13,4
+Linear Regression,61,32,13,4
+Linear Regression,61,32,13,4
+Linear Regression,61,32,13,4
+Random Forest,41,29,15,5
+Random Forest,41,29,15,5
+Random Forest,41,29,15,5
+Random Forest,41,29,15,5
+XGBoost,42,24,10,4
+XGBoost,42,24,10,4
+XGBoost,42,24,10,4
+XGBoost,42,24,10,4

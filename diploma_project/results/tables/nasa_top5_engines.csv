@@ -1,0 +1,46 @@
+Jellemzőkészlet,Modell,Valós RUL,Becsült RUL,Hiba (becsült − valós),Büntetés,Irány
+1,Lineáris regresszió,51,128.5,77.5,2311.5,túlbecslés
+1,Lineáris regresszió,99,172.7,73.7,1585.8,túlbecslés
+1,Lineáris regresszió,98,167.4,69.4,1032.6,túlbecslés
+1,Lineáris regresszió,23,91.5,68.5,947.3,túlbecslés
+1,Lineáris regresszió,86,154.0,68.0,897.9,túlbecslés
+1,Random Forest,190,94.6,-95.4,1534.7,alulbecslés
+1,Random Forest,98,170.4,72.4,1395.2,túlbecslés
+1,Random Forest,67,138.8,71.8,1312.4,túlbecslés
+1,Random Forest,111,180.2,69.2,1008.2,túlbecslés
+1,Random Forest,86,154.9,68.9,978.5,túlbecslés
+1,XGBoost,190,98.5,-91.5,1141.4,alulbecslés
+1,XGBoost,98,166.9,68.9,977.8,túlbecslés
+1,XGBoost,188,100.3,-87.7,849.5,alulbecslés
+1,XGBoost,194,106.7,-87.3,822.5,alulbecslés
+1,XGBoost,86,152.7,66.7,784.1,túlbecslés
+2,Lineáris regresszió,51,123.8,72.8,1444.8,túlbecslés
+2,Lineáris regresszió,86,157.7,71.7,1305.2,túlbecslés
+2,Lineáris regresszió,59,128.7,69.7,1065.0,túlbecslés
+2,Lineáris regresszió,99,167.5,68.5,946.5,túlbecslés
+2,Lineáris regresszió,98,166.0,68.0,901.1,túlbecslés
+2,Random Forest,67,145.7,78.7,2604.0,túlbecslés
+2,Random Forest,98,175.4,77.4,2291.4,túlbecslés
+2,Random Forest,190,90.9,-99.1,2042.3,alulbecslés
+2,Random Forest,86,155.3,69.3,1017.9,túlbecslés
+2,Random Forest,188,99.1,-88.9,933.9,alulbecslés
+2,XGBoost,98,171.9,73.9,1618.7,túlbecslés
+2,XGBoost,86,157.3,71.3,1251.5,túlbecslés
+2,XGBoost,190,97.5,-92.5,1225.5,alulbecslés
+2,XGBoost,188,96.2,-91.8,1165.4,alulbecslés
+2,XGBoost,111,180.5,69.5,1044.1,túlbecslés
+3,Lineáris regresszió,51,122.2,71.2,1237.7,túlbecslés
+3,Lineáris regresszió,98,167.9,69.9,1085.4,túlbecslés
+3,Lineáris regresszió,59,128.8,69.8,1073.4,túlbecslés
+3,Lineáris regresszió,86,154.7,68.7,962.9,túlbecslés
+3,Lineáris regresszió,99,167.6,68.6,954.7,túlbecslés
+3,Random Forest,190,89.8,-100.2,2226.0,alulbecslés
+3,Random Forest,98,172.8,74.8,1779.0,túlbecslés
+3,Random Forest,67,137.7,70.7,1179.8,túlbecslés
+3,Random Forest,79,147.8,68.8,969.5,túlbecslés
+3,Random Forest,188,100.2,-87.8,853.9,alulbecslés
+3,XGBoost,98,176.0,78.0,2442.0,túlbecslés
+3,XGBoost,190,94.3,-95.7,1575.4,alulbecslés
+3,XGBoost,188,94.9,-93.1,1285.2,alulbecslés
+3,XGBoost,86,153.6,67.6,864.8,túlbecslés
+3,XGBoost,194,106.7,-87.3,825.3,alulbecslés

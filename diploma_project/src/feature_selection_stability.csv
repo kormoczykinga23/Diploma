@@ -1,0 +1,6 @@
+Fold,LR top 3,RF top 4,XGB top 4
+1,"sensor_18, sensor_1, sensor_19","sensor_11, sensor_15, sensor_4, sensor_13","sensor_13, sensor_11, sensor_15, sensor_4"
+2,"sensor_18, sensor_6, sensor_1","sensor_15, sensor_11, sensor_4, sensor_13","sensor_11, sensor_13, sensor_15, sensor_4"
+3,"sensor_18, sensor_1, sensor_19","sensor_11, sensor_15, sensor_13, sensor_4","sensor_11, sensor_15, sensor_13, sensor_4"
+4,"sensor_18, sensor_1, sensor_19","sensor_11, sensor_15, sensor_4, sensor_13","sensor_15, sensor_11, sensor_13, sensor_4"
+5,"sensor_18, sensor_1, sensor_19","sensor_11, sensor_15, sensor_4, sensor_13","sensor_13, sensor_11, sensor_15, sensor_4"

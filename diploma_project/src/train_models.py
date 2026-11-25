@@ -1,138 +1,107 @@
-import pandas as pd
 import numpy as np
+import pandas as pd
 from sklearn.model_selection import GroupKFold, cross_val_score
-from xgboost import XGBRegressor
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
-from sklearn.preprocessing import StandardScaler
+from xgboost import XGBRegressor
 
 from diploma_project.src.preprocessing import data_import_preprocessing, feature_engineering
 
+FEATURE_SET = 3
+ERROR_THRESHOLDS = [40, 50, 60, 70]
+
+
+def nasa_score(y_true, y_pred):
+    d = np.asarray(y_pred) - np.asarray(y_true)
+    return float(np.sum(np.where(d < 0, np.exp(-d / 13) - 1, np.exp(d / 10) - 1)))
+
+
 df = data_import_preprocessing("../data/data_raw/train_FD002.txt")
-df = feature_engineering(df)
-df = df.dropna()
+df = feature_engineering(df, FEATURE_SET).dropna()
 
 max_cycles = df.groupby("engine_ID")["time_in_cycles"].max()
 df["RUL"] = df["engine_ID"].map(max_cycles) - df["time_in_cycles"]
 
+X = df.drop(columns=["RUL", "engine_ID"])
+y = df["RUL"]
 groups = df["engine_ID"]
 cv = GroupKFold(n_splits=5)
-y = df["RUL"]
-X = df.drop(columns=["RUL","engine_ID"])
-
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(X)
-
-# sensor = "sensor_14"
-# for sensor in ["sensor_14", "sensor_5"]:
-#     original_value = X[sensor].iloc[0]
-#     mean = X[sensor].mean()
-#     std = X[sensor].std(ddof=0)
-#     standardized_value = (original_value - mean) / std
-#
-#     print("\n", sensor)
-#     print("Eredeti érték (x):", original_value)
-#     print("Átlag (μ):", mean)
-#     print("Szórás (σ):", std)
-#     print("Standardizált érték (z):", standardized_value)
-
-linear_model = LinearRegression()
-linear_model.fit(X_scaled, y)
-linear_predictions = linear_model.predict(X_scaled)
-linear_regression_mae = mean_absolute_error(y, linear_predictions)
-linear_regression_rmse = root_mean_squared_error(y, linear_predictions)
-
-print("Linear Regression")
-print("Mean Absolute Error:", linear_regression_mae)
-print("Root Mean Squared Error:", linear_regression_rmse)
-linear_regression_results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": linear_predictions})
-print(linear_regression_results.tail(10))
-
-random_forest_regressor = RandomForestRegressor(n_estimators=300, random_state=42, min_samples_split=2, max_depth=10, min_samples_leaf=5) ##n_estimators = hány döntési fát építsen a Random Forest, random_state = Ez a véletlenszám-generátor kezdőértéke
-rf_cv_scores_mae = cross_val_score(random_forest_regressor,X,y,cv=cv,groups=groups,scoring="neg_mean_absolute_error")
-
-rf_cv_mae = -rf_cv_scores_mae.mean()
-
-print("Random Forest GroupKFold CV MAE:", rf_cv_mae)
-random_forest_regressor.fit(X, y)
-random_forest_regressor_predictions = random_forest_regressor.predict(X)
-random_forest_regressor_mae = mean_absolute_error(y, random_forest_regressor_predictions)
-random_forest_regressor_rmse = root_mean_squared_error(y, random_forest_regressor_predictions)
-
-print("Random Forest Regressor")
-print("Mean Absolute Error:", random_forest_regressor_mae)
-print("Root Mean Squared Error:", random_forest_regressor_rmse)
-random_forest_results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": random_forest_regressor_predictions})
-print(random_forest_results.tail(10))
-
-xGBoost_regressor = XGBRegressor(n_estimators=100, random_state=42, max_depth=7, learning_rate=0.05, colsample_bytree=0.8, subsample=0.8)
-
-cv_scores = cross_val_score(xGBoost_regressor,X,y,cv=cv,groups=df["engine_ID"],scoring="neg_mean_absolute_error")
-cv_mae = -cv_scores.mean()
-print("XGBoost GroupKFold CV MAE:", cv_mae)
-
-xGBoost_regressor.fit(X, y)
-xGBoost_regressor_predictions = xGBoost_regressor.predict(X)
-xGBoost_mae = mean_absolute_error(y, xGBoost_regressor_predictions)
-xGBoost_regressor_rmse = root_mean_squared_error(y, xGBoost_regressor_predictions)
-
-xGBoost_results = pd.DataFrame({"Számolt_RUL": y.values,"Prediktált_RUL": xGBoost_regressor_predictions})
-print("XGBoost Regressor")
-print("Mean Absolute Error:", xGBoost_mae)
-print("Root Mean Squared Error:", xGBoost_regressor_rmse)
-print(xGBoost_results.tail(10))
 
 df_test = data_import_preprocessing("../data/data_raw/test_FD002.txt")
-df_test = feature_engineering(df_test)
-df_test = df_test.dropna()
+df_test = feature_engineering(df_test, FEATURE_SET).dropna()
 test_last = df_test.groupby("engine_ID").tail(1)
-
 X_test = test_last[X.columns]
-X_test_scaled = scaler.transform(X_test)
-y_test = pd.read_csv("../data/data_raw/RUL_FD002.txt", sep=r"\s+", header=None)
-y_test.columns = ["RUL"]
+y_test = pd.read_csv("../data/data_raw/RUL_FD002.txt", sep=r"\s+", header=None)[0].to_numpy()
 
-linear_predictions_test = linear_model.predict(X_test_scaled)
-linear_regression_test_mae = mean_absolute_error(y_test["RUL"], linear_predictions_test)
-linear_regression_test_rmse = root_mean_squared_error(y_test["RUL"], linear_predictions_test)
+assert len(X_test) == len(y_test), "A tesztmotorok és a RUL-címkék száma eltér"
 
-print("Linear Regression")
-print("Mean Absolute Error:", linear_regression_test_mae)
-print("Root Mean Squared Error:", linear_regression_test_rmse)
+models = {
+    "Lineáris regresszió": Pipeline([("scaler", StandardScaler()), ("model", LinearRegression())]),
+    "Random Forest": RandomForestRegressor(n_estimators=300, max_depth=10, min_samples_split=2,
+                                           min_samples_leaf=5, random_state=42),
+    "XGBoost": XGBRegressor(n_estimators=200, max_depth=7, learning_rate=0.05,
+                            subsample=1.0, colsample_bytree=0.8, random_state=42),
+}
 
-linear_regression_test_results = pd.DataFrame({"Valós_RUL": y_test["RUL"].values,"Prediktált_RUL": linear_predictions_test})
-print(linear_regression_test_results.tail(10))
+results = []
+test_predictions = {}
+direction_results = []
 
-random_forest_regressor_test_predictions = random_forest_regressor.predict(X_test)
-random_forest_test_mae = mean_absolute_error(y_test["RUL"], random_forest_regressor_test_predictions)
-random_forest_test_rmse = root_mean_squared_error(y_test["RUL"], random_forest_regressor_test_predictions)
-random_forest_test_results = pd.DataFrame({"Valós_RUL": y_test["RUL"].values,"Prediktált_RUL": random_forest_regressor_test_predictions})
-print("Random Forest Regressor")
-print("Mean Absolute Error:", random_forest_test_mae)
-print("Root Mean Squared Error:", random_forest_test_rmse)
-print(random_forest_test_results.tail(10))
+for name, model in models.items():
+    fold_mae = -cross_val_score(model, X, y, cv=cv, groups=groups, scoring="neg_mean_absolute_error")
 
-xGBoost_regressor_test_predictions = xGBoost_regressor.predict(X_test)
-xGBoost_regressor_test_mae = mean_absolute_error(y_test["RUL"], xGBoost_regressor_test_predictions)
-xGBoost_regressor_test_rmse = root_mean_squared_error(y_test["RUL"], xGBoost_regressor_test_predictions)
-xGBoost_regressor_test_results = pd.DataFrame({"Valós_RUL": y_test["RUL"].values, "Prediktált_RUL": xGBoost_regressor_test_predictions})
-print("XGBoost Regressor")
-print("Mean Absolute Error:", xGBoost_regressor_test_mae)
-print("Root Mean Squared Error:", xGBoost_regressor_test_rmse)
-print(xGBoost_regressor_test_results.tail(10))
+    model.fit(X, y)
+    train_pred = model.predict(X)
+    test_pred = model.predict(X_test)
+    test_predictions[name] = test_pred
+    abs_err = np.abs(y_test - test_pred)
 
-linear_feature_importance = pd.DataFrame({ "Feature": X.columns,"Coefficient": linear_model.coef_,"Absolute_Coefficient": np.abs(linear_model.coef_)})
-linear_feature_importance = linear_feature_importance.sort_values(by="Absolute_Coefficient",ascending=False)
-print("\nLinear Regression Coefficients:")
-print(linear_feature_importance.head(20))
+    row = {
+        "Modell": name,
+        "CV MAE átlag": fold_mae.mean(),
+        "CV MAE szórás": fold_mae.std(),
+        "Tanítási MAE": mean_absolute_error(y, train_pred),
+        "Tanítási RMSE": root_mean_squared_error(y, train_pred),
+        "Teszt MAE": mean_absolute_error(y_test, test_pred),
+        "Teszt RMSE": root_mean_squared_error(y_test, test_pred),
+        "NASA score": nasa_score(y_test, test_pred),
+        "Negatív becslések": int((test_pred < 0).sum()),
+    }
+    for t in ERROR_THRESHOLDS:
+        row[f"Hiba > {t}"] = int((abs_err > t).sum())
+    results.append(row)
+    signed_err = test_pred - y_test
+    direction_results.append({
+        "Modell": name,
+        "Hiba > 40": int((abs_err > 40).sum()),
+        "Túlbecslés > 40": int((signed_err > 40).sum()),
+        "Alulbecslés > 40": int((signed_err < -40).sum()),
+    })
 
-feature_importance_rf = pd.DataFrame({"Feature": X.columns, "Importance": random_forest_regressor.feature_importances_})
-feature_importance_rf = feature_importance_rf.sort_values(by="Importance", ascending=False)
-print("\nRandom Forest Feature Importance:")
-print(feature_importance_rf.head(20))
+    print(f"\n{name} – foldonkénti MAE: {np.round(fold_mae, 2)}")
 
-feature_importance_xgb = pd.DataFrame({"Feature": X.columns,"Importance": xGBoost_regressor.feature_importances_})
-feature_importance_xgb = feature_importance_xgb.sort_values(by="Importance",ascending=False)
-print("\nXGBoost Feature Importance:")
-print(feature_importance_xgb.head(20))
+results_df = pd.DataFrame(results).round(2)
+print(f"\nEredmények – {FEATURE_SET}. jellemzőkészlet")
+print(results_df.to_string(index=False))
+results_df.to_csv(f"../results/tables/model_results_set{FEATURE_SET}.csv", index=False)
+
+direction_df = pd.DataFrame(direction_results)
+print(f"\nA 40 ciklust meghaladó hibák iránya – {FEATURE_SET}. jellemzőkészlet")
+print(direction_df.to_string(index=False))
+direction_df.to_csv(f"../results/tables/error_direction_set{FEATURE_SET}.csv", index=False)
+
+pred_df = pd.DataFrame({"Valós_RUL": y_test, **test_predictions})
+pred_df.to_csv(f"../results/tables/test_predictions_set{FEATURE_SET}.csv", index=False)
+
+linear_model = models["Lineáris regresszió"].named_steps["model"]
+importances = {
+    "Lineáris regresszió (|együttható|)": pd.Series(np.abs(linear_model.coef_), index=X.columns),
+    "Random Forest": pd.Series(models["Random Forest"].feature_importances_, index=X.columns),
+    "XGBoost": pd.Series(models["XGBoost"].feature_importances_, index=X.columns),
+}
+for name, imp in importances.items():
+    print(f"\n{name} – 10 legfontosabb változó")
+    print(imp.sort_values(ascending=False).head(10).round(4).to_string())

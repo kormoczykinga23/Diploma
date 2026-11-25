@@ -1,0 +1,4 @@
+Modell,Hiba > 40,Túlbecslés > 40,Alulbecslés > 40
+Lineáris regresszió,55,35,20
+Random Forest,41,26,15
+XGBoost,41,22,19
